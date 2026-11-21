@@ -1,0 +1,19 @@
+{
+  "name": "sysstat",
+  "description": "sysstat: CPU, memory and GPU of the shown space's machine in a 28 px bar under the base layout; a click opens btop.",
+  "repo": "https://github.com/DarkoKuzmanovic/herdr-mods",
+  "ref": "main",
+  "commit": "3d5460279c8c63f94822fa5137c2d6f72dc2f90d",
+  "license": "MIT",
+  "order": 80,
+  "vendor": [
+    "LICENSE",
+    "sysstat/RECIPE.md",
+    "sysstat/mods/sysstat/main.js",
+    "sysstat/mods/sysstat/logic.mjs",
+    "sysstat/mods/sysstat/mod.json"
+  ],
+  "install": {
+    "sysstat/mods/sysstat": "mods/sysstat"
+  }
+}

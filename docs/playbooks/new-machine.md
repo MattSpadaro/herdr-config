@@ -26,4 +26,17 @@ Prerequisites: Herdr app 0.1.13+ installed and started once (it creates `~/.conf
 
 If the dry run lists conflicts, the machine already has files with those names that this repo did not install. Inspect them, then either rename them or rerun with `--force`, which backs them up as `*.bak-<time>`.
 
+## Outside the Herdr home
+
+`herdrcfg.py` only writes `~/.config/herdr-app`. Then run `./local-setup.sh`: it installs `local-bin/*` into `~/.local/bin` and `claude-hooks/*.sh` into `~/.claude/hooks` (a differing file is backed up as `.bak-<time>`), links `mdv`, lists missing programs and prints any hook missing from `~/.claude/settings.json`.
+
+Checklist, in order:
+
+1. Herdr app and `hc` (herdr-core) in `~/.local/bin`; `hc machine add <name>` for each other machine (on Windows: SSH key in `administrators_authorized_keys`, and its core started by a logon task, never over an elevated SSH).
+2. `rustup` in the user only (`--no-modify-path`) for Flockbook; `export PATH=$HOME/.cargo/bin:$PATH` before `herdrcfg.py install`.
+3. `./install.sh`, then `./local-setup.sh`.
+4. Programs: `jq` (`retomar-claudes`), `btop` (sysstat click), `python3`. Optional: `glow` (Markdown Viewer's Glow tab).
+5. Claude Code `~/.claude/settings.json`: hooks `SessionStart` and `UserPromptSubmit` → `sh ~/.claude/hooks/hc-session-label.sh`, `SessionEnd` → `sh ~/.claude/hooks/hc-session-end.sh` ([session labels](/architecture/session-labels-contract.md)); Usage's Connect wraps the `statusLine` (see [Agent usage](/architecture/agent-usage.md)).
+6. Not in this repository, installed by their own projects: `herdr-auto-title` (user systemd service and `mods/auto-title`, from kryptamine/herdr-auto-title); a Windows machine's Claude hooks (Git Bash, see the session labels page); Deskflow and the wl-clipboard 2.3.0 build.
+
 On macOS the upstream `cmd-*` keys still apply. The Linux additions are harmless there.

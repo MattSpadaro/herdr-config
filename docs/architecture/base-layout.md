@@ -36,10 +36,11 @@ A plugin patch never references another plugin's layout ids. The base layout may
 | `sidebar`, `cols-cards`, `workspace` | `agent-columns` | hide, show, resize |
 | `panel`, `panel-body`; children `files`, `changes`, `asks` | `tabs-asks` | toggle, `layout.select` |
 | `term-view`; children `live-terminals`, `term-chat` | `chowdr-herdr-ctrl` | `layout.select` |
-| `panel`, `panel-body`; child `usage` | `agent-usage`, `tabs-asks` through `props.panels`, `agent-columns-chrome` through `props.usage` | `layout.select`, show, hide |
+| `panel`, `panel-body`; child `usage` | `agent-usage`, `tabs-asks` through `props.panels`, `agent-columns-chrome` through `props.usage`, `chowdr-herdr-ctrl` | `layout.select`, show, hide |
+| `panel`, `panel-body`; child `artifacts` | `chowdr-herdr-ctrl` (the [Artifacts](/plugins/artifacts.md) panel) | `layout.select`, show, hide |
 | `usage-strip` | `agent-usage` (strip, `props.block`) | `layout.resize` to fit its rows |
 
-The root is a column: `main-row` (the whole window as before) over `sysstat`, a 28 px block with the external [sysstat](https://github.com/DarkoKuzmanovic/herdr-mods/tree/main/sysstat) mod (CPU, memory and GPU of the shown space's machine; installed by hand in `mods/sysstat`, not by `herdrcfg.py`). Root-only fields (`theme`, fonts, `titlebar`, `traffic_lights`, `preview`) stay on `root`.
+The root is a column: `main-row` (the whole window as before) over `sysstat`, a 28 px block with the [sysstat](/plugins/sysstat.md) plugin's mod (CPU, memory and GPU of the shown space's machine). A third root block, `retomar` (0 px), runs the repository-owned `retomar` mod (`config/mods/retomar`), which on start reopens what each local terminal ran before a reboot through `~/.local/bin/retomar-claudes` (`local-bin/`). Root-only fields (`theme`, fonts, `titlebar`, `traffic_lights`, `preview`) stay on `root`.
 
 ## Repository-owned mods
 

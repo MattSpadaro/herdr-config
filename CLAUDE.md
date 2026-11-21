@@ -7,13 +7,14 @@ Configuration of the Herdr app (a desktop app for terminals and coding agents), 
 1. `docs/index.md`, then `docs/architecture/repository-layout.md` and `docs/architecture/base-layout.md`.
 2. `~/.config/herdr-app/AGENTS.md`: Herdr's own manual for layouts, mods, the `herdr` API and commands. Herdr rewrites it on every start, so it matches the installed version. `herdr-app --skill` and `herdr-app commands` complement it.
 3. The page of the plugin or mod you are about to touch: `docs/plugins/<name>.md` or `docs/architecture/<mod>.md`.
+4. For anything visible: `docs/references/visual-style.md`, the owner's colors, controls, spacing and motion.
 
 ## Concepts
 
 - **Layout** (`layouts/<name>.json`): the whole window as a tree of blocks, with look and props. It holds no code. `config/layouts/chowdr-herdr-ctrl.json` is the only layout this repository installs, and it is where every piece is composed.
 - **Mod** (`mods/<name>/main.js` + `mod.json`): JavaScript (gpui-kit) that draws one block. A mod cannot import files from another mod's folder.
 - **Plugin** (a concept of this repository, not of Herdr): `plugins/<name>/` with `plugin.json` (pin, vendor list, install map, keys, helpers), `upstream/` (pristine snapshot) and `patches/NNNN-<slug>.patch`.
-- **Repository-owned mods** (`config/mods/<name>/`): `chowdr-herdr-ctrl` (glue for the Terminal / Chat switch), `agent-usage`, `folder-picker`. They are edited directly, with no patches.
+- **Repository-owned mods** (`config/mods/<name>/`): `chowdr-herdr-ctrl` (glue for the Terminal / Chat switch), `agent-usage`, `folder-picker`, `retomar` (reopens terminals after a reboot). They are edited directly, with no patches.
 
 ## Rules
 
@@ -29,6 +30,7 @@ Configuration of the Herdr app (a desktop app for terminals and coding agents), 
 - `herdr-app check <mod folder>` must pass for every mod you change. `install` runs it on all mods.
 - Use `herdr-app status` for load errors (`errors` must be empty) and `herdr-app shot <file>.png` to look at the result. Screenshots can show terminal contents: crop to the region you need and do not share them.
 - `python3 herdrcfg.py install --dry-run` before a real install. It must list only the paths you expect.
+- `python3 verify.py` after an install (`install.sh` runs it): load errors, the layout, and how much each chrome region changed against the reference run (`--accept` makes the current run the reference). Crops stay in `~/.cache/herdr-config/verify/`. Then test with the mouse what the change touched; a screenshot does not prove a click works.
 
 ## Gotchas
 

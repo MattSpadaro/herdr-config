@@ -18,12 +18,14 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-11-12T16:00:00-03:00 }
 | Better Changes | `git` on the space's machine: reads, plus `add`, `reset -q HEAD`, `rm --cached` (index only) and `commit` / `commit --amend` on click. Never push or fetch | the shown repository | none |
 | Better Icons | nothing | nothing | none |
 | filetree | read-only `git` in the shown folder; `sh -c` with `stat`, `find`, `du -sk`, `mkdir -p`; `xdg-open` on Open/Reveal. `bridge.ts` hook not registered | the focused terminal's folder (listing, search index, previews); watches `~/.local/state/herdr-filetree/`; reads `mods/better-icons/icons.json` and watches that folder | none |
+| Artifacts | `python3 -I artifacts.py`, which runs `hc ls` / `hc get` and `pgrep -P`; opens URLs in the system browser on click | `~/.claude/sessions/*.json`, the matching transcripts under `~/.claude/projects/`, `~/.config/Claude/claude-code-sessions/` (desktop app titles), and the local HTML file an artifact was published from (title only). Writes `~/.cache/herdr-artifacts/`; the clipboard on Copy | none |
+| Markdown Viewer | `git rev-parse` / `git ls-files` or `find` in the focused pane's folder (picker); `glow --version` and `sh -c glow …` for the Glow tab, on the file's machine. The `mdv` helper runs `herdr-app do pane.split` | the Markdown file it shows (on its machine); lists Markdown files around the focused pane. Writes nothing | none |
 
 | chowdr-herdr-ctrl (this repo) | nothing | nothing; stores terminal addresses in `shared.json` | none |
 | agent-usage (this repo) | `python3 -I usage.py`; `hc get` per agent; `hc send /compact` or `/clear` on click | `~/.claude/sessions`, transcripts and `subagents/` under `~/.claude/projects`, `~/.codex/sessions` and `session_index.jsonl`. Writes `~/.claude/settings.json` only on Connect/Disconnect (backup in `data/agent-usage/settings.backup.json`). `tap.sh`, run by Claude Code, writes each statusline payload (session id, cwd, model, limits, context) to `data/agent-usage/sessions/` (mode 700/600, kept 8 days). Never reads credentials | none |
 | folder-picker (this repo) | `find -L` (one folder level) and `test -d`, local | the folders browsed in the popup. Writes `data/folder-picker.json` (default folder, favorites) on click | none |
 
-| sysstat (external mod, DarkoKuzmanovic/herdr-mods) | `sh -c 'command -v btop || command -v htop || echo top'` on click, then a `monitor` tab | `/proc/stat`, `/proc/meminfo`, amdgpu sysfs of the shown space's machine, every 2 s | none |
+| sysstat | `sh -c 'command -v btop || command -v htop || echo top'` on click, then a `monitor` tab | `/proc/stat`, `/proc/meminfo`, amdgpu sysfs of the shown space's machine, every 2 s | none |
 | claude-hooks/hc-session-label.sh (this repo, Claude Code hook) | `hc label` on its own terminal | the hook payload (session id, transcript path) | none |
 
 Keys and text are only sent to agents on an explicit click or key press, in both Agent Ask and Flockbook.
