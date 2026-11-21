@@ -1,0 +1,125 @@
+diff -ruN -x gpui-kit.d.ts -x jsconfig.json a/mods/agent-columns/main.js b/mods/agent-columns/main.js
+--- a/mods/agent-columns/main.js
++++ b/mods/agent-columns/main.js
+@@ -182,8 +182,13 @@
+ };
+ // A window (not a dialog): drag it by its header, it stays until closed with its own lights.
+ // box: an explicit place and size (from the resize grip), else over the terminal.
++// Resize strips around the terminal (Herdr can't resize an overlay): n above the header, w and e
++// beside the terminal, s under it; the n and s strips have the corners at their ends.
++const EDGE = 4, CORNER = 16;
+ const openPeek = (a, big = false, box = null) => {
+   const g = peekColors(a);
++  const edge = (side, px) => ({ id: `peek-${side}`, type: "block", size: { px },
++    content: { mod: "agent-columns", props: { role: "peek-edge", side, address: a.address } } });
+   const band = (i, child) => ({ id: `peek-b${i}`, type: "column", background: g[i], padding: 1, children: [child] });
+   const r = box ?? (big ? null : peekRect());
+   const vp = globalThis.window?.viewport_size?.(), z = Number(settings().zoom) || 1;
+@@ -196,9 +201,10 @@
+     kind: "window", frame: "none",
+     ...(big ? { at: { x: 0, y: 0 }, width: 1, height: 1 } : r ? { at: { x: r.x, y: r.y }, width: r.width, height: r.height } : { width: 0.8, height: 0.8 }),
+     layout: band(0, band(1, band(2, { id: "peek-body", type: "column", children: [
++      edge("n", EDGE),
+       { id: "peek-head", type: "block", size: { px: 30 }, content: { mod: "agent-columns", props: { role: "peek", address: a.address, big } } },
+-      { id: "peek-term", type: "block", content: { terminal: a.address } },
+-      { id: "peek-foot", type: "block", size: { px: 12 }, content: { mod: "agent-columns", props: { role: "peek-foot", address: a.address } } },
++      { id: "peek-mid", type: "row", children: [edge("w", EDGE), { id: "peek-term", type: "block", content: { terminal: a.address } }, edge("e", EDGE)] },
++      edge("s", 12),
+     ] }))),
+   });
+ };
+@@ -393,43 +399,61 @@
+   }
+   // Header of a peek dialog: like the pane header, plus a PRÉ-VISUALIZAÇÃO pill in the peek color.
+   // Yellow: grow to the whole window and back; green: go to the agent; blue: close the preview only.
+-  // Bottom strip of a peek with a resize grip in the corner. Herdr can't resize an overlay and a
+-  // mod only hears the pointer over itself, so pressing the grip opens a clear full-window layer
+-  // that follows the pointer, draws the new outline, and reopens the peek at that size on release.
+-  peekFoot() {
+-    const t = theme();
+-    return h_flex().size_full().bg(theme().raised).border_t(1).border_color(C.line)
+-      .child(div().flex_1())
+-      .child(div().id("peek-grip").w(16).h_full().flex().items_center().justify_center().cursor_nwse_resize()
+-        .text_size(9).text_color(t.muted).hover((st) => st.text_color(t.foreground)).child("◢")
+-        .on_mouse_down("left", (e, cx) => {
+-          cx.stop_propagation();
+-          const b = e.bounds, z = Number(settings().zoom) || 1;
+-          if (!b || !geo.size) return;
+-          const right = b.x + b.width + 3 * z, bottom = b.y + b.height + 3 * z;
+-          openOverlay({ kind: "window", frame: "none", at: { x: 0, y: 0 }, width: 1, height: 1, mod: "agent-columns",
+-            props: { role: "peek-resize", address: props().address,
+-              left: right - geo.size.width * z, top: bottom - geo.size.height * z, x: right, y: bottom } });
+-        }));
++  // Resize strip of a peek. A mod only hears the pointer over itself, so pressing a strip opens a
++  // clear full-window layer that follows the pointer, draws the new outline, and reopens the peek
++  // with that box on release. The window's box comes from the strip's own bounds and the known
++  // sizes of the border (3), the strips (EDGE, 12 at the bottom) and the header (30).
++  peekEdge() {
++    const t = theme(), side = props().side, flat = side === "n" || side === "s";
++    const curs = (el, e) => e === "n" || e === "s" ? el.cursor_ns_resize() : e === "e" || e === "w" ? el.cursor_ew_resize()
++      : e === "nw" || e === "se" ? el.cursor_nwse_resize() : el.cursor_nesw_resize();
++    const zone = (e, grow) => curs(div().id(`peek-edge-${e}`).h_full().when(grow, (el) => el.flex_1()).when(!grow, (el) => el.w(CORNER).flex_none()), e);
++    return h_flex().id(`peek-${side}`).size_full().bg(t.raised).when(side === "s", (el) => el.border_t(1).border_color(C.line))
++      .when(flat, (el) => el.child(zone(`${side}w`, false)).child(zone(side, true))
++        .child(zone(`${side}e`, false).when(side === "s", (el) => el.flex().items_center().justify_center()
++          .text_size(9).text_color(t.muted).child("◢"))))
++      .when(!flat, (el) => el.child(zone(side, true)))
++      .on_mouse_down("left", (e, cx) => {
++        cx.stop_propagation();
++        const b = e.bounds, z = Number(settings().zoom) || 1, B = 3 * z;
++        if (!b || !geo.size || !e.local_position) return;
++        const W = geo.size.width * z, H = geo.size.height * z;
++        const left = side === "s" || side === "e" ? b.x + b.width + B - W : b.x - B;
++        const top = side === "n" ? b.y - B : side === "s" ? b.y + b.height + B - H : b.y - (EDGE + 30) * z - B;
++        const lx = e.local_position.x;
++        const which = !flat ? side : lx < CORNER * z ? `${side}w` : lx > b.width - CORNER * z ? `${side}e` : side;
++        openOverlay({ kind: "window", frame: "none", at: { x: 0, y: 0 }, width: 1, height: 1, mod: "agent-columns",
++          props: { role: "peek-resize", address: props().address, edge: which,
++            box: { left, top, right: left + W, bottom: top + H }, x: e.position.x, y: e.position.y } });
++      });
+   }
+   peekResize() {
+     const p = props(), z = Number(settings().zoom) || 1;
+     const a = allAgents().find((x) => x.address === p.address);
++    const vp = globalThis.window?.viewport_size?.() ?? { width: 1e5, height: 1e5 };
+     const at = this.at ?? { x: p.x, y: p.y };
+-    const w = Math.max(320 * z, at.x - p.left), h = Math.max(200 * z, at.y - p.top);
++    const dx = at.x - p.x, dy = at.y - p.y, e = p.edge, mw = 320 * z, mh = 200 * z;
++    let { left, top, right, bottom } = p.box;
++    if (e.includes("w")) left = Math.max(0, Math.min(left + dx, right - mw));
++    if (e.includes("e")) right = Math.min(vp.width, Math.max(right + dx, left + mw));
++    if (e.includes("n")) top = Math.max(0, Math.min(top + dy, bottom - mh));
++    if (e.includes("s")) bottom = Math.min(vp.height, Math.max(bottom + dy, top + mh));
++    const w = right - left, h = bottom - top;
+     const color = a ? peekColors(a)[1] : PEEK.lilac[1];
+     const done = (cx, apply) => {
+       cx.stop_propagation();
+       closeOverlay(p.overlay);
+-      if (apply && a) openPeek(a, false, { x: p.left, y: p.top, width: w / z, height: h / z });
++      if (apply && a) openPeek(a, false, { x: left, y: top, width: w / z, height: h / z });
+     };
+-    return div().id("peek-resize").size_full().relative().cursor_nwse_resize()
+-      .on_mouse_move((e, cx) => { this.at = e.position; cx.notify(); })
++    const layer = div().id("peek-resize").size_full().relative();
++    return (e === "n" || e === "s" ? layer.cursor_ns_resize() : e === "e" || e === "w" ? layer.cursor_ew_resize()
++      : e === "nw" || e === "se" ? layer.cursor_nwse_resize() : layer.cursor_nesw_resize())
++      .on_mouse_move((ev, cx) => { this.at = ev.position; cx.notify(); })
+       .on_mouse_up("left", (_e, cx) => done(cx, true))
+       .on_mouse_down("left", (_e, cx) => done(cx, true))
+       .on_mouse_down("right", (_e, cx) => done(cx, false))
+-      .child(div().absolute().left(p.left / z).top(p.top / z).w(w / z).h(h / z).border(2).border_color(color).bg(color + "1f").rounded(4))
+-      .child(div().absolute().left(p.left / z + 10).top(p.top / z + 8).px(8).py(3).rounded(5).bg(color).text_size(11).text_color("#ffffff")
++      .child(div().absolute().left(left / z).top(top / z).w(w / z).h(h / z).border(2).border_color(color).bg(color + "1f").rounded(4))
++      .child(div().absolute().left(left / z + 10).top(top / z + 8).px(8).py(3).rounded(5).bg(color).text_size(11).text_color("#ffffff")
+         .child(`${Math.round(w / z)} × ${Math.round(h / z)} · solte para aplicar · botão direito cancela`));
+   }
+   peekHead() {
+@@ -503,7 +527,7 @@
+     }
+     if (role === "card-menu") return this.cardMenu();
+     if (role === "peek") return this.peekHead();
+-    if (role === "peek-foot") return this.peekFoot();
++    if (role === "peek-edge") return this.peekEdge();
+     if (role === "peek-resize") return this.peekResize();
+     if (role === "pane") {
+       const p = panes().find(p => p.pane === props().pane);

@@ -1,0 +1,12 @@
+diff -ruN -x gpui-kit.d.ts -x jsconfig.json a/mods/agent-columns/main.js b/mods/agent-columns/main.js
+--- a/mods/agent-columns/main.js
++++ b/mods/agent-columns/main.js
+@@ -215,6 +215,8 @@
+   return [
+     ["peek", "monitor", "Espiar", () => openPeek(a)],
+     ["unread", null, "Marcar como não lida", () => setUnread(a.address, { wasFocused: Boolean(a.focused) })],
++    archived(a) ? ["restore", "archive", "Restaurar", () => run("tab.unsettle", { id: a.tab })]
++      : ["archive", "archive", "Arquivar", () => run("tab.settle", { id: a.tab })],
+     !a.labelled && ["pin", a.pinned ? "pin-off" : "pin", a.pinned ? "Desafixar" : "Fixar no topo", () => run("terminal.pin", { terminal: a.address, pinned: !a.pinned })],
+     l["cc.session"] && ["resume", "file-text", "Copiar claude --resume", (cx) => {
+       const cmd = `claude --resume ${l["cc.session"]}`;
