@@ -22,7 +22,7 @@ The workspace of the [base layout](/layouts/chowdr-herdr-ctrl.md) shows either t
 | `term-view` stack | base layout, inside `workspace` | children `live-terminals` (the `{tab: active}` block) and `term-chat` |
 | `term-chat` block | base layout | `{mod: "flockbook", props: {view: "chat", embed: true}}` |
 | Embedded chat mode | Flockbook patches `0001-embedded-chat`, `0002-chat-tags-activity`, `0003-slash-menu` and `0004-keep-draft` | with `embed: true` the chat draws no Flockbook bar, never selects the `screen` stack, does not open Flockbook's sidebar at the window edge, ignores Flockbook commands other than settings and text size, and stops polling while `shared("flockbook.screen")` is not `"chat"` |
-| `chowdr-herdr-ctrl` mod | `config/mods/chowdr-herdr-ctrl/`, block `view-switch` in `header-row` | the Terminal / Chat buttons, the commands, the per-terminal state and the stack selection |
+| `chowdr-herdr-ctrl` mod | `config/mods/chowdr-herdr-ctrl/`, block `view-switch` in `header-row` | the Terminal / Chat buttons and, after them, Artifacts and Usage icon buttons (artifact icon; panel-right icon. each toggles its child, `artifacts` or `usage`, of `panel-body` in `panel`, base layout ids; the block is 240 px), the commands, the per-terminal state and the stack selection |
 
 ## State
 

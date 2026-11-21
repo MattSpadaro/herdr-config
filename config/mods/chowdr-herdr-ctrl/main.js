@@ -1,6 +1,6 @@
-import { View, div } from "gpui-kit";
+import { View, div, svg } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { theme, focused, agents, terminals, shared, setShared, run, nextCommand, notify } from "herdr";
+import { theme, focused, agents, terminals, shared, setShared, run, nextCommand, notify, layout } from "herdr";
 
 const CHAT_KEY = "chowdr-herdr-ctrl.chat";
 const SCREEN_KEY = "flockbook.screen";
@@ -8,6 +8,23 @@ const REQUEST_KEY = "flockbook.request";
 const STACK = "term-view";
 const CHILD = { terminal: "live-terminals", chat: "term-chat" };
 const TICK_MS = 200;
+// Panel toggles after Terminal / Chat: each shows one child of the "panel-body" stack inside the
+// "panel" column (base layout ids), or hides the panel when that child is already showing.
+const PANEL = "panel", PANEL_STACK = "panel-body";
+const TOGGLES = [
+  { child: "artifacts", icon: "mods/artifacts/artifact.svg", tip: "Artifacts" },
+  { child: "usage", icon: "mods/workspace-chrome/panel-right.svg", tip: "Usage" },
+];
+const findNode = (n, id) => !n ? null : n.id === id ? n : (n.children ?? []).reduce((hit, c) => hit ?? findNode(c, id), null);
+const panelShows = (child) => {
+  const l = layout(), panel = findNode(l, PANEL);
+  return Boolean(panel && !panel.hidden && findNode(l, PANEL_STACK)?.active === child);
+};
+const togglePanel = (child) => {
+  if (panelShows(child)) return run("layout.hide", { id: PANEL });
+  run("layout.select", { stack: PANEL_STACK, child });
+  run("layout.show", { id: PANEL });
+};
 
 const chatList = () => {
   const v = shared(CHAT_KEY);
@@ -104,7 +121,7 @@ export default class ChowdrHerdrCtrl extends View {
       setShared(SCREEN_KEY, view === "chat" ? "chat" : "tab");
     }
     const address = focusedAddress();
-    const snapshot = `${address}|${isAgent(address)}|${view}|${onModPane()}`;
+    const snapshot = `${address}|${isAgent(address)}|${view}|${onModPane()}|${TOGGLES.map((g) => panelShows(g.child)).join()}`;
     const changed = snapshot !== this.snapshot;
     this.snapshot = snapshot;
     return changed;
@@ -122,6 +139,11 @@ export default class ChowdrHerdrCtrl extends View {
         .child(label);
     return h_flex().size_full().bg(t.surface).pr(26).gap(7).items_center().justify_end()
       .child(chip("view-terminal", "Terminal", this.view !== "chat", true, () => this.setChat(false)))
-      .child(chip("view-chat", "Chat", this.view === "chat", canChat, () => this.setChat(true)));
+      .child(chip("view-chat", "Chat", this.view === "chat", canChat, () => this.setChat(true)))
+      .children(TOGGLES.map((g) => div().id(`view-${g.child}`).size(27).flex_none().flex().items_center().justify_center().rounded(6)
+        .cursor_pointer().bg(panelShows(g.child) ? t.selected : t.surface).text_color(panelShows(g.child) ? t.accent : t.muted)
+        .hover((s) => s.bg(t.hover).text_color(t.foreground)).tooltip(g.tip)
+        .on_mouse_down("left", (_e, cx) => cx.stop_propagation()).on_click(() => togglePanel(g.child))
+        .child(svg(g.icon).size(15))));
   }
 }

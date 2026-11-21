@@ -24,7 +24,7 @@ One mod, `config/mods/agent-usage`, in two roles chosen by `props.role`. It comb
 | Role | Block | Content |
 |---|---|---|
 | `strip` | `usage-strip` in `sidebar`, between `sidebar-lists` and `sidebar-footer` | one card per provider: a row per limit window (`5h`, `week`, `spend` behind a gateway) with a bar, the percentage and the time to reset; Connect when Claude Code is not connected. A click toggles the panel. The strip resizes its own block (`props.block`) with `layout.resize` to fit the number of rows. |
-| `panel` | `usage` child of `panel-body`, opened by the Usage button in `tabs-asks` | header with Space/All scope and Turn/Session view; the limits again, with a pace tick (where even use would be) and Disconnect; a summary (estimated cost, agents, tokens, cache hit, fullest context); one card per agent |
+| `panel` | `usage` child of `panel-body`, opened by the Usage button in `tabs-asks` | header with Space/All scope and Turn/Session view (closed from the panel-right button after Terminal / Chat); 14 px side padding for header, limits, summary and cards, and the reset column in the short form (`4h 33m`, `Wed 06:00`), the full date in the tooltip. Also opened by the panel-right icon button after Terminal / Chat (`layout.hide` on `panel`); the limits again, with a pace tick (where even use would be) and Disconnect; a summary (estimated cost, agents, tokens, cache hit, fullest context); one card per agent |
 
 Agent card: status dot and label (`waiting` when a sub-agent is working or blocked), name (the tab name unless it is a bare number, else the session title), terminal address (click: `agent.focus`), estimated cost; model, model calls and tool calls, time since last activity; context bar (base context in `muted`, conversation in `accent`, `working` from 60%, `blocked` from 80%); `used / window`, cache hit, calls left at the recent growth, tokens; the last tool while working, blocked or waiting; `/compact` and `/clear` (`/clear` arms for 3 s and sends on the second click) through `hc send`. Sub-agents (terminals whose `parent` is a shown agent) are indented under their parent.
 
@@ -48,14 +48,11 @@ Alerts: the strip posts a notification when a window crosses 80% (`warning`) and
 
 Agents Herdr does not see (`agents()` misses them) are read from terminal labels, the contract of Agent Columns patches 0019/0020: a live terminal with `cc.state` in `idle|working|blocked|done` is a row, and `cc.agent=hermes` marks a Hermes agent.
 
-    Hermes gateway (other machine) --plugin hc-agent-state--> %LOCALAPPDATA%\hermes\herdr-hc\cli.txt
-        line 1 "<state> <ms>", line 2 JSON usage of the latest CLI session (state.db `sessions` row)
-    a wrapper on this machine --hc file read every 1 s--> hc label cc.state, cc.seq, hermes.usage
+Whatever runs the agent sets the labels: a Claude Code hook (`cc.state`, `cc.seq`), or, for Hermes, a wrapper kept outside this repository that sets `cc.agent=hermes`, `cc.state`, `cc.seq` and `hermes.usage` (JSON usage of the latest Hermes CLI session).
 
-- `hermes chat` is a client; turns run in the gateway, so the plugin follows CLI sessions (`platform` `cli`/`tui`), not the process.
 - Cost is Hermes' own `actual_cost_usd`, else `estimated_cost_usd`, shown with `~`. A Hermes agent on an API key is billed that amount. The turn view subtracts the totals read at `pre_llm_call`.
 - Context: `_usage_anchor.prompt_tokens` from `model_config`, window guessed from the model as for Claude.
-- A labelled Claude Code terminal on another machine (labelled, no `hermes.usage`) shows "No session data yet".
+- A labelled Claude Code terminal on another machine (no `hermes.usage`) shows "No session data yet".
 
 ## Connect and disconnect
 

@@ -332,7 +332,7 @@ export default class AgentUsage extends View {
         .when(used > 0, (el) => el.child(div().absolute().top(0).bottom(0).left(0).w(`${Math.min(100, used)}%`).rounded(3).bg(color)))
         .when(e !== null, (el) => el.child(div().absolute().top(-2).bottom(-2).w(2).rounded(1).bg(t.foreground).opacity(0.7).left(`${Math.min(99, e * 100)}%`))))
       .child(div().w(34).flex_none().text_right().font_semibold().text_color(w.expired ? t.dim : used >= WARN ? color : t.foreground).child(label))
-      .child(div().w(wide ? 92 : 54).flex_none().text_right().text_color(t.dim).truncate().child(w.expired ? "reset" : wide ? resetLong(w.resets, now).replace(/^Resets /, "") : resetShort(w.resets, now)));
+      .child(div().w(wide ? 64 : 54).flex_none().text_right().text_color(t.dim).truncate().child(w.expired ? "reset" : resetShort(w.resets, now)));
   }
 
   provider(p, wide) {
@@ -423,17 +423,17 @@ export default class AgentUsage extends View {
     }
     const hit = cacheHit({ in: tin, cr: tcr, cw: tcw });
     const needs = rows.filter((r) => r.status === "blocked").length;
-    const header = h_flex().h(40).px(12).gap(8).items_center().border_b(1).border_color(t.border)
+    const header = h_flex().h(44).px(14).gap(8).items_center().border_b(1).border_color(t.border)
       .child(svg(ICON).size(14).text_color(t.muted))
       .child(div().text_size(13).font_semibold().child("Usage"))
       .child(div().flex_1())
       .child(this.segmented("scope", this.scope, [["space", "Space"], ["all", "All"]], (v) => { this.scope = v; this.save("scope", v); }))
       .child(this.segmented("view", this.view, [["turn", "Turn"], ["session", "Session"]], (v) => { this.view = v; this.save("view", v); }));
-    const limits = v_flex().p(12).gap(12).border_b(1).border_color(t.border)
+    const limits = v_flex().px(14).py(12).gap(12).border_b(1).border_color(t.border)
       .when(!this.providers && !this.error, (el) => el.child(this.note("Reading usage…", t.dim)))
       .when(Boolean(this.error), (el) => el.child(this.note(this.error, t.blocked)))
       .children((this.providers ?? []).map((p) => this.provider(p, true)));
-    const totals = v_flex().p(12).gap(10).border_b(1).border_color(t.border)
+    const totals = v_flex().px(14).py(12).gap(10).border_b(1).border_color(t.border)
       .child(h_flex().items_end().gap(8)
         .child(div().id("total-cost").text_size(26).font_semibold().text_color(t.foreground).tooltip(COST_TIP).child(priced ? money(usd, est) : "—"))
         .child(div().pb(4).text_size(11).text_color(t.dim).child(this.view === "turn" ? "last turn" : "this session"))
@@ -444,7 +444,7 @@ export default class AgentUsage extends View {
         .child(this.cell("tokens", tokens(tin + tout + tcw), null, `in ${tokens(tin)} · out ${tokens(tout)} · cache write ${tokens(tcw)} · cache read ${tokens(tcr)}`))
         .child(this.cell("cache hit", hit == null ? "—" : percent(hit), null, "cache read / (input + cache read + cache write)"))
         .child(this.cell("ctx max", ctxMax == null ? "—" : percent(ctxMax), ctxMax != null && ctxMax >= WARN ? t.blocked : null)));
-    const list = v_flex().id("cards").flex_1().min_h(0).overflow_y_scrollbar().p(10).gap(8)
+    const list = v_flex().id("cards").flex_1().min_h(0).overflow_y_scrollbar().px(14).py(12).gap(8)
       .when(rows.length === 0, (el) => el.child(this.note(this.scope === "all" ? "No agents running." : "No agents in this space.", t.dim)))
       .children(rows.map((r) => this.card(r, matched.get(r.agent.address), now)));
     return v_flex().id("root").size_full().min_h(0).rounded(10).overflow_hidden().bg(t.background).border(1).border_color(t.border)
