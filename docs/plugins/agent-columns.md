@@ -51,6 +51,7 @@ Only the mods `agent-columns` (board, header and pane header by `props.role`), `
 27. `0027-archive-keeps-terminal.patch`: Archive only settles the tab. Upstream also ran `terminal.park`, which removed the pane; with one pane the tab closed, the Archived count went back to 0 and the agent was gone from the board.
 28. `0028-peek-edge-resize.patch`: the peek resizes from every edge and corner, with the matching resize cursor. Resize strips (`role: "peek-edge"`, `side` n/w/e/s) sit above the header (4 px), beside the terminal (4 px) and under it (12 px, the old foot with its ◢); the n and s strips have 16 px corner zones. Pressing one opens the `peek-resize` layer with the edge to move and the window box, worked out from the strip's bounds and the known sizes of the border, strips and header. Replaces the single grip of 0025.
 29. `0029-archive-in-card-menu.patch`: the card menu gets Arquivar (Restaurar for an archived card), the same `tab.settle` / `tab.unsettle` as the card button.
+30. `0030-card-name-tab-unless-claude.patch`: only Claude Code cards take the terminal title over the tab name. Other agents (Antigravity) set no useful title, so their card shows the tab name you gave it, not the terminal address.
 
 The former layout patches (`0001-monokai-theme`, `0002-asks-panel-layout`) were folded into the base layout by [ADR 0005](/decisions/0005-base-layout-integration-point.md).
 

@@ -1,0 +1,23 @@
+diff -ruN -x gpui-kit.d.ts -x jsconfig.json a/mods/agent-columns/main.js b/mods/agent-columns/main.js
+--- a/mods/agent-columns/main.js
++++ b/mods/agent-columns/main.js
+@@ -103,7 +103,9 @@
+ // by the Claude Code hook claude-hooks/hc-session-label.sh on every machine.
+ const labelsOf = (addr) => terminals().find((t) => t.address === addr)?.labels ?? {};
+ const machineOf = (a) => spaces().find((s) => s.id === a.space)?.machine ?? null;
+-const nameOf = (a) => ((!a.labelled || /^\d+$/.test(a.tab_name)) && a.title ? a.title : a.tab_name);
++// Claude Code's terminal title is its session title, so it wins over the tab name. Other
++// agents (Antigravity...) set no useful title: their card shows the tab name you gave it.
++const nameOf = (a) => (((!a.labelled && a.app === "claude-code") || /^\d+$/.test(a.tab_name)) && a.title ? a.title : a.tab_name);
+ const clip = (s, n) => (s.length > n ? s.slice(0, n - 1).trimEnd() + "…" : s);
+ const ago = (ts) => {
+   const m = Math.floor((Date.now() - Date.parse(ts)) / 60000);
+@@ -361,7 +363,7 @@
+           .when(Boolean(a.pinned), (el) => el.child(svg("mods/workspace-chrome/pin.svg").size(11).text_color(C.violet).flex_none()))
+           .child(div().child(a.address)))
+         .child(h_flex().items_center().gap(6)
+-          .child(div().flex_1().min_w(0).text_size(13).font_semibold().text_color(C.ink).truncate().child((!a.labelled || /^\d+$/.test(a.tab_name)) && a.title ? a.title : a.tab_name))
++          .child(div().flex_1().min_w(0).text_size(13).font_semibold().text_color(C.ink).truncate().child(nameOf(a)))
+           .child(archived(a)
+             ? div().id(`restore-${a.address}`).flex_none().px(5).rounded(4).text_size(10).text_color(C.muted).cursor_pointer()
+                 .hover((s) => s.bg(theme().hover).text_color(C.ink)).child("Restore")
