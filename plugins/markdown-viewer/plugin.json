@@ -1,0 +1,24 @@
+{
+  "name": "markdown-viewer",
+  "description": "Markdown Viewer: a mod pane that renders a Markdown file (live reload, Rendered/Glow/Source), or a picker of the Markdown files around the focused pane. Opened with a key or the mdv helper.",
+  "repo": "https://github.com/seshness/herdr-markdown-viewer",
+  "ref": "main",
+  "commit": "33eed6b98bc7dadbc8fd6995877a36355a799625",
+  "license": "MIT",
+  "order": 75,
+  "vendor": [
+    "LICENSE",
+    "README.md",
+    "RECIPE.md",
+    "bin/mdv",
+    "mods/markdown-viewer/main.js",
+    "mods/markdown-viewer/find.js",
+    "mods/markdown-viewer/tree.js",
+    "mods/markdown-viewer/ansi.js",
+    "mods/markdown-viewer/mod.json"
+  ],
+  "install": {
+    "mods/markdown-viewer": "mods/markdown-viewer",
+    "bin/mdv": "markdown-viewer/bin/mdv"
+  }
+}
