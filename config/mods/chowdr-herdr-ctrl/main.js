@@ -13,7 +13,7 @@ const TICK_MS = 200;
 const PANEL = "panel", PANEL_STACK = "panel-body";
 const TOGGLES = [
   { child: "artifacts", icon: "mods/artifacts/artifact.svg", tip: "Artifacts" },
-  { child: "usage", icon: "mods/workspace-chrome/panel-right.svg", tip: "Usage" },
+  { child: "usage", icon: "mods/agent-usage/gauge.svg", tip: "Usage" },
 ];
 const findNode = (n, id) => !n ? null : n.id === id ? n : (n.children ?? []).reduce((hit, c) => hit ?? findNode(c, id), null);
 const panelShows = (child) => {

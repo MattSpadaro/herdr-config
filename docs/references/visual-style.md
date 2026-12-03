@@ -30,7 +30,7 @@ A color says what state something is in; the owner rejected "opposite" colors ch
 
 - **Pane lights** (Mac-style): 8 px dots with a hover halo; press squeezes, release springs past size and back; the command runs as it settles. Yellow = whole window / back, green with ↗ = go to the agent, blue with ✕ = close only this preview, red with ✕ = close the pane.
 - **Chips** for modes (Board / Split / Terminal, Terminal / Chat): 27 px high, rounded 6, selected = `selected` background with an `accent` border and text.
-- **Panel toggles are icon buttons**, not text chips: 27 × 27, the panel's own icon (Usage = `panel-right`, Artifacts = `artifact.svg`), placed after Terminal / Chat, lit (`selected` + `accent`) while that panel shows. One way to open and close a panel: when a toggle exists, the panel has no close button of its own.
+- **Panel toggles are icon buttons**, not text chips: 27 × 27, the panel's own icon (Usage = `gauge.svg`, the meter its header shows; Artifacts = `artifact.svg`), placed after Terminal / Chat, lit (`selected` + `accent`) while that panel shows. One way to open and close a panel: when a toggle exists, the panel has no close button of its own.
 - Tooltips on icon-only buttons. **No tooltip that repeats text already on screen** (rejected on the card menu summary).
 - Destructive actions (Fechar agente) go through the `confirm` dialog.
 
