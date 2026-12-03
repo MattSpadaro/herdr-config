@@ -23,6 +23,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-11-12T16:00:00-03:00 }
 
 | chowdr-herdr-ctrl (this repo) | nothing | nothing; stores terminal addresses in `shared.json` | none |
 | agent-usage (this repo) | `python3 -I usage.py`; `hc get` per agent; `hc send /compact` or `/clear` on click | `~/.claude/sessions`, transcripts and `subagents/` under `~/.claude/projects`, `~/.codex/sessions` and `session_index.jsonl`. Writes `~/.claude/settings.json` only on Connect/Disconnect (backup in `data/agent-usage/settings.backup.json`). `tap.sh`, run by Claude Code, writes each statusline payload (session id, cwd, model, limits, context) to `data/agent-usage/sessions/` (mode 700/600, kept 8 days). Never reads credentials | none |
+| focus-timer (this repo) | none | the task typed, kept in `shared.json` while the timer runs | none |
 | folder-picker (this repo) | `find -L` (one folder level) and `test -d`, local | the folders browsed in the popup. Writes `data/folder-picker.json` (default folder, favorites) on click | none |
 
 | sysstat | `sh -c 'command -v btop || command -v htop || echo top'` on click, then a `monitor` tab | `/proc/stat`, `/proc/meminfo`, amdgpu sysfs of the shown space's machine, every 2 s | none |

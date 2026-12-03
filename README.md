@@ -19,6 +19,7 @@ Seven upstream plugins are vendored at pinned commits and changed only through p
 | Better Changes | [munza/herdr-mods](https://github.com/munza/herdr-mods/tree/main/better-changes) | Git panel with staging, commits, history and diff tabs |
 | Better Icons | [munza/herdr-mods](https://github.com/munza/herdr-mods/tree/main/better-icons) | Material icons shared by the file tree and the Git panel |
 | `agent-usage` | this repository | Plan limits in the sidebar; tokens, cost and context per agent |
+| `focus-timer` | this repository | A clock button before Terminal / Chat opens a movable focus countdown with a task; it rings until stopped |
 | `folder-picker` | this repository | The Spaces `+` opens a folder picker with a default and favorites |
 | `chowdr-herdr-ctrl` | this repository | The base layout and the Terminal / Chat switch |
 

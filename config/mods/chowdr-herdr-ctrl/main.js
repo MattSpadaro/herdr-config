@@ -1,6 +1,6 @@
 import { View, div, svg } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { theme, focused, agents, terminals, shared, setShared, run, nextCommand, notify, layout } from "herdr";
+import { theme, focused, agents, terminals, shared, setShared, run, nextCommand, notify, layout, openOverlay, playSound } from "herdr";
 
 const CHAT_KEY = "chowdr-herdr-ctrl.chat";
 const SCREEN_KEY = "flockbook.screen";
@@ -25,6 +25,14 @@ const togglePanel = (child) => {
   run("layout.select", { stack: PANEL_STACK, child });
   run("layout.show", { id: PANEL });
 };
+
+// Focus timer (mods/focus-timer): its state, shared with that popup. Copied there, since mods can't import across folders.
+const TIMER_KEY = "focus-timer.state";
+const remaining = (s) => !s || s.ringing ? 0 : s.ends ? Math.max(0, s.ends - Date.now()) : s.left;
+const clock = (ms) => { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+const RING_MS = 2500;
+const openTimer = () => openOverlay({ mod: "focus-timer", kind: "window", key: "focus-timer", width: 280, height: 250 });
+const short = (text, n) => text.length > n ? `${text.slice(0, n - 1)}…` : text;
 
 const chatList = () => {
   const v = shared(CHAT_KEY);
@@ -113,6 +121,15 @@ export default class ChowdrHerdrCtrl extends View {
 
   tick() {
     this.handleRequest();
+    const timer = shared(TIMER_KEY);
+    // shortcut: two windows would each announce the end; one window today.
+    if (timer?.ends && Date.now() >= timer.ends) {
+      setShared(TIMER_KEY, { task: timer.task, total: timer.total, ringing: true });
+      notify({ title: "Foco concluído", body: timer.task || `${Math.round(timer.total / 60000)} min`, level: "success" });
+      openTimer();
+    }
+    // Rings until the alarm is silenced (Parar alarme, or the clock button).
+    if (timer?.ringing && !(Date.now() - (this.rangAt ?? 0) < RING_MS)) { this.rangAt = Date.now(); playSound("done"); }
     this.prune();
     const view = this.wanted();
     if (view !== this.view) {
@@ -121,7 +138,7 @@ export default class ChowdrHerdrCtrl extends View {
       setShared(SCREEN_KEY, view === "chat" ? "chat" : "tab");
     }
     const address = focusedAddress();
-    const snapshot = `${address}|${isAgent(address)}|${view}|${onModPane()}|${TOGGLES.map((g) => panelShows(g.child)).join()}`;
+    const snapshot = `${address}|${isAgent(address)}|${view}|${onModPane()}|${TOGGLES.map((g) => panelShows(g.child)).join()}|${clock(remaining(shared(TIMER_KEY)))}`;
     const changed = snapshot !== this.snapshot;
     this.snapshot = snapshot;
     return changed;
@@ -137,7 +154,18 @@ export default class ChowdrHerdrCtrl extends View {
         .when(enabled && !selected, (el) => el.cursor_pointer().hover((s) => s.text_color(t.foreground)).on_click(onClick))
         .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
         .child(label);
+    const timer = shared(TIMER_KEY);
+    const timerLabel = !timer ? null : timer.ringing ? "Acabou! · parar"
+      : `${clock(remaining(timer))}${timer.task ? ` · ${short(timer.task, 24)}` : ""}`;
     return h_flex().size_full().bg(t.surface).pr(26).gap(7).items_center().justify_end()
+      .child(h_flex().id("focus-timer").h(27).min_w(27).flex_none().gap(6).items_center().justify_center().rounded(6)
+        .when(Boolean(timer), (el) => el.px(9).border(1).border_color(t.accent))
+        .cursor_pointer().bg(timer ? t.selected : t.surface).text_color(timer ? t.accent : t.muted).text_size(11)
+        .hover((s) => s.bg(t.hover).text_color(t.foreground)).tooltip(timer?.task || "Foco")
+        .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
+        .on_click(() => timer?.ringing ? setShared(TIMER_KEY, null) : openTimer())
+        .child(svg("mods/workspace-chrome/clock.svg").size(15))
+        .when(Boolean(timerLabel), (el) => el.child(timerLabel)))
       .child(chip("view-terminal", "Terminal", this.view !== "chat", true, () => this.setChat(false)))
       .child(chip("view-chat", "Chat", this.view === "chat", canChat, () => this.setChat(true)))
       .children(TOGGLES.map((g) => div().id(`view-${g.child}`).size(27).flex_none().flex().items_center().justify_center().rounded(6)

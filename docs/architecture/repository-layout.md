@@ -20,6 +20,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-11-17T09:15:00-03:00 }
     │   ├── mods/chowdr-herdr-ctrl/   repository-owned glue mod (chat view switch)
     │   ├── mods/agent-usage/         repository-owned usage strip and panel
     │   ├── mods/folder-picker/       repository-owned new space folder dropdown
+    │   ├── mods/focus-timer/         repository-owned focus countdown popup
     │   └── flockbook/config.json
     ├── plugins/<name>/
     │   ├── plugin.json        repo, ref, pinned commit, vendor list, install map, keys, helpers

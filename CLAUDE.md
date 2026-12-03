@@ -14,7 +14,7 @@ Configuration of the Herdr app (a desktop app for terminals and coding agents), 
 - **Layout** (`layouts/<name>.json`): the whole window as a tree of blocks, with look and props. It holds no code. `config/layouts/chowdr-herdr-ctrl.json` is the only layout this repository installs, and it is where every piece is composed.
 - **Mod** (`mods/<name>/main.js` + `mod.json`): JavaScript (gpui-kit) that draws one block. A mod cannot import files from another mod's folder.
 - **Plugin** (a concept of this repository, not of Herdr): `plugins/<name>/` with `plugin.json` (pin, vendor list, install map, keys, helpers), `upstream/` (pristine snapshot) and `patches/NNNN-<slug>.patch`.
-- **Repository-owned mods** (`config/mods/<name>/`): `chowdr-herdr-ctrl` (glue for the Terminal / Chat switch), `agent-usage`, `folder-picker`, `retomar` (reopens terminals after a reboot). They are edited directly, with no patches.
+- **Repository-owned mods** (`config/mods/<name>/`): `chowdr-herdr-ctrl` (glue for the Terminal / Chat switch), `agent-usage`, `folder-picker`, `focus-timer` (clock button and countdown popup), `retomar` (reopens terminals after a reboot). They are edited directly, with no patches.
 
 ## Rules
 

@@ -185,7 +185,7 @@
                   "id": "view-switch",
                   "type": "block",
                   "size": {
-                    "px": 240
+                    "px": 460
                   },
                   "window_drag": true,
                   "content": {
