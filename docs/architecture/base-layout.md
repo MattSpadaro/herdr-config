@@ -40,7 +40,7 @@ A plugin patch never references another plugin's layout ids. The base layout may
 | `panel`, `panel-body`; child `artifacts` | `chowdr-herdr-ctrl` (the [Artifacts](/plugins/artifacts.md) panel) | `layout.select`, show, hide |
 | `usage-strip` | `agent-usage` (strip, `props.block`) | `layout.resize` to fit its rows |
 
-The root is a column: `main-row` (the whole window as before) over `sysstat`, a 28 px block with the [sysstat](/plugins/sysstat.md) plugin's mod (CPU, memory and GPU of the shown space's machine). A third root block, `retomar` (0 px), runs the repository-owned `retomar` mod (`config/mods/retomar`), which on start reopens what each local terminal ran before a reboot through `~/.local/bin/retomar-claudes` (`local-bin/`). Root-only fields (`theme`, fonts, `titlebar`, `traffic_lights`, `preview`) stay on `root`.
+The root is a column: `main-row` (the whole window as before) over `sysstat`, a 28 px block with the [sysstat](/plugins/sysstat.md) plugin's mod (CPU, memory and GPU of the shown space's machine). A third root block, `retomar` (0 px), runs the repository-owned `retomar` mod (`config/mods/retomar`), which reopens what a terminal ran before a reboot through `~/.local/bin/retomar-claudes` (`local-bin/`): every local terminal when Herdr starts, and a remote machine's terminal (the notebook, short on memory) only when it gets focus, once until that machine disconnects (a reboot allows a new try), so nothing starts there until it is looked at. The script types only into a bare shell (bash, sh, zsh, fish, powershell.exe, pwsh.exe, cmd.exe). Root-only fields (`theme`, fonts, `titlebar`, `traffic_lights`, `preview`) stay on `root`.
 
 ## Repository-owned mods
 

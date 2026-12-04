@@ -37,6 +37,6 @@ Checklist, in order:
 3. `./install.sh`, then `./local-setup.sh`.
 4. Programs: `jq` (`retomar-claudes`), `btop` (sysstat click), `python3`. Optional: `glow` (Markdown Viewer's Glow tab).
 5. Claude Code `~/.claude/settings.json`: hooks `SessionStart` and `UserPromptSubmit` → `sh ~/.claude/hooks/hc-session-label.sh`, `SessionEnd` → `sh ~/.claude/hooks/hc-session-end.sh` ([session labels](/architecture/session-labels-contract.md)); Usage's Connect wraps the `statusLine` (see [Agent usage](/architecture/agent-usage.md)).
-6. Not in this repository, installed by their own projects: `herdr-auto-title` (user systemd service and `mods/auto-title`, from kryptamine/herdr-auto-title); a Windows machine's Claude hooks (Git Bash, see the session labels page); Deskflow and the wl-clipboard 2.3.0 build.
+6. Not in this repository, installed by their own projects: `herdr-auto-title` (user systemd service and `mods/auto-title`, from kryptamine/herdr-auto-title); a Windows machine's Claude hooks (Git Bash, see the session labels page; `SessionEnd` also runs `claude-hooks/hc-session-end.sh` with the hc path as its argument, as on the notebook: `"C:/Program Files/Git/bin/bash.exe" <USERPROFILE>/.claude/hooks/hc-session-end.sh <USERPROFILE as /c/Users/...>/AppData/Local/Programs/herdr-core/hc.exe`); Deskflow and the wl-clipboard 2.3.0 build.
 
 On macOS the upstream `cmd-*` keys still apply. The Linux additions are harmless there.

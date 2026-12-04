@@ -1,14 +1,21 @@
 #!/bin/sh
-# Reopens, in each local herdr-core terminal left with only a shell (after a
-# reboot or core loss), what it was running: `claude --resume <cc.session>`, or
-# the command in its resume.cmd label. Labels come from ~/.claude/hooks/hc-session-*.sh.
-# --dry-run: only print what it would send.
-for t in $(hc ls --json | jq -r '.terminals[].address | select(contains("/") | not)'); do
+# Reopens, in a herdr-core terminal left with only a shell (after a reboot or core loss),
+# what it was running: `claude --resume <cc.session>`, or the command in its resume.cmd label.
+# Labels come from claude-hooks/hc-session-*.sh.
+# No address: every local terminal (the retomar mod runs this when Herdr opens).
+# Addresses (server-notebook/t7): only those (the mod passes another machine's terminal when you open it).
+# --dry-run first: only print what it would send.
+dry=; [ "$1" = --dry-run ] && { dry=1; shift; }
+[ $# -gt 0 ] || set -- $(hc ls --json | jq -r '.terminals[].address | select(contains("/") | not)')
+for t in "$@"; do
   j=$(hc get "$t" --json) || continue
   # Only a bare shell gets text: never type into a running program.
-  case "$(printf '%s' "$j" | jq -r '.foreground.name // empty')" in bash|sh|zsh|fish) ;; *) continue ;; esac
+  case "$(printf '%s' "$j" | jq -r '.foreground.name // empty')" in
+    bash|sh|zsh|fish|powershell.exe|pwsh.exe|cmd.exe) ;;
+    *) continue ;;
+  esac
   cmd=$(printf '%s' "$j" | jq -r '.labels["resume.cmd"] // (.labels["cc.session"] // empty | "claude --resume " + .)')
   [ -n "$cmd" ] || continue
   echo "$t: $cmd"
-  [ "$1" = --dry-run ] || hc send "$t" "$cmd" >/dev/null
+  [ -n "$dry" ] || hc send "$t" "$cmd" >/dev/null
 done
