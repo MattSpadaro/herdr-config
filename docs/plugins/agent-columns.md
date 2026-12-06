@@ -52,6 +52,7 @@ Only the mods `agent-columns` (board, header and pane header by `props.role`), `
 28. `0028-peek-edge-resize.patch`: the peek resizes from every edge and corner, with the matching resize cursor. Resize strips (`role: "peek-edge"`, `side` n/w/e/s) sit above the header (4 px), beside the terminal (4 px) and under it (12 px, the old foot with its ◢); the n and s strips have 16 px corner zones. Pressing one opens the `peek-resize` layer with the edge to move and the window box, worked out from the strip's bounds and the known sizes of the border, strips and header. Replaces the single grip of 0025.
 29. `0029-archive-in-card-menu.patch`: the card menu gets Arquivar (Restaurar for an archived card), the same `tab.settle` / `tab.unsettle` as the card button.
 30. `0030-card-name-tab-unless-claude.patch`: only Claude Code cards take the terminal title over the tab name. Other agents (Antigravity) set no useful title, so their card shows the tab name you gave it, not the terminal address.
+31. `0031-one-read-per-render.patch`: `terminals()`, `agents()`, `spaces()` and `panes()` are read once per render instead of per card and column. With many terminals the board passed Herdr's render time limit ("This view could not be re-rendered: interrupted") and stayed on an old frame. Click handlers still read live lists.
 
 The former layout patches (`0001-monokai-theme`, `0002-asks-panel-layout`) were folded into the base layout by [ADR 0005](/decisions/0005-base-layout-integration-point.md).
 

@@ -1,0 +1,31 @@
+diff -ruN -x gpui-kit.d.ts -x jsconfig.json a/mods/agent-columns/main.js b/mods/agent-columns/main.js
+--- a/mods/agent-columns/main.js
++++ b/mods/agent-columns/main.js
+@@ -1,8 +1,15 @@
+ import { View, div, svg, image } from "gpui-kit";
+ import { h_flex, v_flex, InputState, Input } from "gpui-base";
+-import { theme, window, terminals, agents, spaces, panes, props, run, setAgentOrder, layout, shared, setShared, settings,
++import { theme, window, terminals as liveTerminals, agents as liveAgents, spaces as liveSpaces, panes as livePanes, props, run, setAgentOrder, layout, shared, setShared, settings,
+   openOverlay, closeOverlay, exec, notify } from "herdr";
+ 
++// Each read of a live list copies all of it, and a render asks per card and column: with many
++// terminals that passed Herdr's time limit ("interrupted"). One read per render; handlers read live.
++let frame = null;
++const once = (key, read) => () => (frame ? (frame[key] ??= read()) : read());
++const terminals = once("terminals", liveTerminals), agents = once("agents", liveAgents);
++const spaces = once("spaces", liveSpaces), panes = once("panes", livePanes);
++
+ const C = {
+   get ink() { return theme().foreground; }, get muted() { return theme().muted; },
+   get line() { return theme().border; }, get bg() { return theme().canvas; },
+@@ -503,6 +510,10 @@
+     });
+   }
+   render() {
++    frame = {};
++    try { return this.draw(); } finally { frame = null; }
++  }
++  draw() {
+     const role = props()?.role;
+     const list = allAgents().filter(matches);
+     const active = spaces().find(s => s.active);
