@@ -1,0 +1,18 @@
+diff -ruN -x gpui-kit.d.ts -x jsconfig.json a/mods/agent-columns/main.js b/mods/agent-columns/main.js
+--- a/mods/agent-columns/main.js
++++ b/mods/agent-columns/main.js
+@@ -580,10 +580,13 @@
+     if (role === "pane") {
+       const p = panes().find(p => p.pane === props().pane);
+       const state = p ? STATES.find(s => s.key === eff(p)) : null;
++      const a = p && allAgents().find((x) => x.pane === p.pane);
+       return h_flex().size_full().px(13).items_center().gap(7).bg(theme().raised).border_b(1).border_color(C.line)
+-        .child(icon(p?.program, 14)).child(div().text_size(11).text_color(C.ink).child(p?.program?.name ?? "Terminal"))
++        .child(icon(p?.program, 14)).child(div().flex_none().text_size(11).text_color(C.ink).child(p?.program?.name ?? "Terminal"))
+         // Status dot next to the name, only when the pane has a known agent state.
+         .when(Boolean(state), (el) => el.child(dot(state.color, 6)))
++        // The conversation's name, as on its card and in the peek header.
++        .when(Boolean(a), (el) => el.child(div().min_w(0).truncate().text_size(11).text_color(C.muted).child(`· ${nameOf(a)}`)))
+         .child(div().flex_1())
+         .child(h_flex().gap(2).items_center()
+           .child(this.light("pane-zoom", "#f5c518", p?.zoomed ? "Restore" : "Full screen", () => zoomClick(props().pane)))
