@@ -1,0 +1,80 @@
+diff -ruN -x gpui-kit.d.ts -x jsconfig.json a/mods/agent-columns/main.js b/mods/agent-columns/main.js
+--- a/mods/agent-columns/main.js
++++ b/mods/agent-columns/main.js
+@@ -23,9 +23,37 @@
+   { key: "archived", label: "Archived", get color() { return theme().dim; } },
+ ].map((s) => Object.defineProperty(s, "wash", { get() { return s.color + "26"; } }));
+ // Herdr reports a failed agent as "blocked"; hc knows the real "error" state.
+-// Archived = its tab is settled (tab.settle): put away, still running. Herdr brings it back by itself
+-// when the agent needs you.
+-const archived = (a) => spaces().some((sp) => sp.tabs.some((t) => t.id === a.tab && t.settled));
++// Archived = its tab is in this map (tab id -> { rest }), and settled (tab.settle): put away, still
++// running. Herdr unsettles a tab once you look at it or its agent needs you; the map keeps it archived
++// until Restore or until an agent that was at rest starts working again (you sent it a message).
++const away = once("away", () => shared("agent-columns.away") ?? {});
++const archived = (a) => Boolean(away()[a.tab]) || spaces().some((sp) => sp.tabs.some((t) => t.id === a.tab && t.settled));
++const setAway = (tab, v) => {
++  const m = { ...(shared("agent-columns.away") ?? {}) };
++  if (v === undefined) delete m[tab]; else m[tab] = v;
++  setShared("agent-columns.away", m);
++};
++const archiveTab = (tab) => { setAway(tab, { rest: false }); run("tab.settle", { id: tab }); };
++const restoreTab = (tab) => { setAway(tab, undefined); run("tab.unsettle", { id: tab }); };
++// shortcut: entries of closed tabs stay in the map (a few bytes each); prune if it ever grows.
++const syncAway = () => {
++  // First run: adopt what was archived before this map existed.
++  if (!shared("agent-columns.away")) {
++    setShared("agent-columns.away", Object.fromEntries(liveSpaces().flatMap((sp) => sp.tabs.filter((t) => t.settled).map((t) => [t.id, { rest: false }]))));
++    return;
++  }
++  const all = allAgents();
++  for (const sp of liveSpaces()) for (const t of sp.tabs) {
++    const e = away()[t.id];
++    if (!e) continue;
++    const here = all.filter((a) => a.tab === t.id);
++    const busy = here.some((a) => a.status === "working");
++    if (busy && e.rest) { restoreTab(t.id); continue; }
++    if (here.length && !busy && !e.rest) setAway(t.id, { rest: true });
++    // Put it away again once you look elsewhere.
++    if (!t.settled && !(sp.active && t.active)) run("tab.settle", { id: t.id });
++  }
++};
+ const showArchived = () => shared("agent-columns.archived") === true;
+ const eff = (a) => archived(a) ? "archived" : (terminals().some((x) => x.address === a.address && (x.status === "error" || x.report?.state === "error")) ? "error" : a.status);
+ const inCol = (a, s) => eff(a) === s.key || eff(a) === s.also;
+@@ -224,8 +252,8 @@
+   return [
+     ["peek", "monitor", "Espiar", () => openPeek(a)],
+     ["unread", null, "Marcar como não lida", () => setUnread(a.address, { wasFocused: Boolean(a.focused) })],
+-    archived(a) ? ["restore", "archive", "Restaurar", () => run("tab.unsettle", { id: a.tab })]
+-      : ["archive", "archive", "Arquivar", () => run("tab.settle", { id: a.tab })],
++    archived(a) ? ["restore", "archive", "Restaurar", () => restoreTab(a.tab)]
++      : ["archive", "archive", "Arquivar", () => archiveTab(a.tab)],
+     !a.labelled && ["pin", a.pinned ? "pin-off" : "pin", a.pinned ? "Desafixar" : "Fixar no topo", () => run("terminal.pin", { terminal: a.address, pinned: !a.pinned })],
+     l["cc.session"] && ["resume", "file-text", "Copiar claude --resume", (cx) => {
+       const cmd = `claude --resume ${l["cc.session"]}`;
+@@ -374,10 +402,10 @@
+           .child(archived(a)
+             ? div().id(`restore-${a.address}`).flex_none().px(5).rounded(4).text_size(10).text_color(C.muted).cursor_pointer()
+                 .hover((s) => s.bg(theme().hover).text_color(C.ink)).child("Restore")
+-                .on_click((_e, cx) => { cx.stop_propagation(); run("tab.unsettle", { id: a.tab }); })
++                .on_click((_e, cx) => { cx.stop_propagation(); restoreTab(a.tab); })
+             : div().id(`archive-${a.address}`).flex_none().size(20).flex().items_center().justify_center().rounded(4).text_color(C.muted).cursor_pointer()
+                 .hover((s) => s.bg(theme().hover).text_color(C.ink)).child(svg("mods/workspace-chrome/archive.svg").size(13))
+-                .on_click((_e, cx) => { cx.stop_propagation(); run("tab.settle", { id: a.tab }); }))
++                .on_click((_e, cx) => { cx.stop_propagation(); archiveTab(a.tab); }))
+           .child(div().id(`rename-${a.address}`).flex_none().px(4).text_size(12).text_color(C.muted).cursor_pointer()
+             .hover((s) => s.text_color(C.ink)).child("✎")
+             .on_click((_e, cx) => { cx.stop_propagation(); run("tab.rename", { id: a.tab }); })))
+@@ -517,6 +545,11 @@
+     const role = props()?.role;
+     const list = allAgents().filter(matches);
+     const active = spaces().find(s => s.active);
++    // The header is the one copy shown in every view, so it keeps the archive in step.
++    if (role === "header" && !this.syncing) {
++      this.syncing = true;
++      this.acx.timer.after(0, () => { this.syncing = false; syncAway(); });
++    }
+     if (role === "header") return v_flex().size_full().bg(C.white).pr(26).justify_center().gap(12)
+         .pl(node(layout(), "sidebar")?.hidden && window()?.platform === "macos" ? 84 : 26)
+       .child(h_flex().gap(7).items_center()
