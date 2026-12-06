@@ -1,0 +1,27 @@
+#!/bin/sh
+# Makes a tab in Herdr, in the machine's space "Celular", for each conversation started from the Claude app
+# on a Windows machine's `claude remote-control` server (windows/celular.ps1 there lists them).
+# The tab is only a shell until you open it: then retomar-claudes runs its resume.cmd, which takes the
+# conversation over. Each one is brought once, so a closed tab stays closed. --dry-run <machine>: only print.
+set -eu
+dry=; [ "$1" = --dry-run ] && { dry=1; shift; }
+m=$1
+state="${XDG_STATE_HOME:-$HOME/.local/state}/trazer-celular"; mkdir -p "$state"; seen="$state/$m"; touch "$seen"
+exec 9>"$state/lock"; flock -n 9 || exit 0
+list=$(hc exec --on "$m" powershell.exe -NoProfile -ExecutionPolicy Bypass -Command '& "$env:USERPROFILE\.claude\hooks\celular.ps1" -List')
+printf '%s\n' "$list" | tr -d '\r' | while IFS= read -r c; do
+  [ -n "$c" ] || continue
+  id=$(printf '%s' "$c" | jq -r .id); title=$(printf '%s' "$c" | jq -r .title); cwd=$(printf '%s' "$c" | jq -r .cwd)
+  grep -qx "$id" "$seen" && continue
+  echo "$m: $title ($id)"
+  [ -z "$dry" ] || continue
+  space=$(herdr-app ls | jq -r --arg m "$m" 'first(.. | objects | select(.machine? == $m and .name? == "Celular") | .id) // empty')
+  if [ -n "$space" ]; then
+    r=$(herdr-app do tab.new "$(jq -nc --arg s "$space" --arg n "$title" --arg f "$cwd" '{space:$s,name:$n,folder:$f,focus:false}')")
+  else
+    r=$(herdr-app do space.new "$(jq -nc --arg m "$m" --arg n "$title" --arg f "$cwd" '{name:"Celular",machine:$m,tab:$n,folder:$f,focus:false}')")
+  fi
+  echo "$id" >>"$seen" # before the labels: a failure below must not make a new tab every time
+  t=$(printf '%s' "$r" | jq -r '.terminal')
+  hc label "$t" cc.state=done "cc.seq=$(date +%s%3N)" "resume.cmd=& \"\$env:USERPROFILE\\.claude\\hooks\\celular.ps1\" -Take $id" >/dev/null
+done

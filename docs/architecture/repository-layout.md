@@ -27,8 +27,8 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-11-17T09:15:00-03:00 }
     │   ├── upstream/          pristine snapshot of the pinned commit, never edited by hand
     │   └── patches/NNNN-*.patch   unified diffs applied in order on top of upstream/
     ├── claude-hooks/          Claude Code hooks for ~/.claude/hooks (session labels, end of session); installed by local-setup.sh
-    ├── local-bin/             scripts for ~/.local/bin: retomar-claudes (reopen after reboot; local at start, remote on focus)
-    ├── windows/               fechar-parados.ps1: closes Claude terminals stopped for 5 days on a Windows machine (copied by hand)
+    ├── local-bin/             scripts for ~/.local/bin: retomar-claudes (reopen after reboot; local at start, remote on focus), trazer-celular (tabs for conversations started from the phone)
+    ├── windows/               fechar-parados.ps1: closes Claude terminals stopped for 5 days on a Windows machine; celular.ps1: lists, takes over and closes conversations started from the phone (copied by hand)
     ├── local-setup.sh         installs claude-hooks/ and local-bin/, links mdv, checks programs and hooks
     ├── verify.py              after an install: load errors, layout, chrome regions compared with a reference run
     ├── docs/                  this OKF bundle
