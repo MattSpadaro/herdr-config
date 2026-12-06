@@ -1,0 +1,12 @@
+diff -ruN -x gpui-kit.d.ts -x jsconfig.json a/mods/agent-columns/main.js b/mods/agent-columns/main.js
+--- a/mods/agent-columns/main.js
++++ b/mods/agent-columns/main.js
+@@ -571,6 +571,8 @@
+       const g = { kind: "exit", phase: "start", ver, a: { ...a }, k: prev.k, col: prev.col };
+       const e = { kind: "enter", phase: "start", ver };
+       memo.ghosts[a.address] = g; memo.fx[a.address] = e;
++      // Record the move here: a hidden column (Archived) never updates the slot below, and the exit would replay.
++      memo.slot[a.address] = { col: cur, k: -1 };
+       // The entering card gets a fresh element once, here, and keeps that id after the
+       // effect ends, so finishing it does not rebuild the card (that was the end hitch).
+       memo.cardVer[a.address] = ver;
