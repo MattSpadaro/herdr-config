@@ -31,6 +31,8 @@ Configuration of the Herdr app (a desktop app for terminals and coding agents), 
 - Use `herdr-app status` for load errors (`errors` must be empty) and `herdr-app shot <file>.png` to look at the result. Screenshots can show terminal contents: crop to the region you need and do not share them.
 - `python3 herdrcfg.py install --dry-run` before a real install. It must list only the paths you expect.
 - `python3 verify.py` after an install (`install.sh` runs it): load errors, the layout, and how much each chrome region changed against the reference run (`--accept` makes the current run the reference). Crops stay in `~/.cache/herdr-config/verify/`. Then test with the mouse what the change touched; a screenshot does not prove a click works.
+- A change to the board (`agent-columns`) is done only after timing its render with many tabs open (about 20 terminals): Herdr interrupts a slow render and the board freezes on an old frame, which a test with few tabs does not show.
+- Before a commit that changes code, a read-only Sonnet subagent reviews the diff. This repository has no pull requests or CI, so nothing else catches a mistake before the owner does.
 
 ## Gotchas
 
